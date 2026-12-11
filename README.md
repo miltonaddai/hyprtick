@@ -39,3 +39,7 @@ Configure it in `backend/.env` (copy `backend/.env.example`):
 | `SOLANA_RPC_URL`, `BASE_RPC_URL`, `ETHEREUM_RPC_URL` | Optional RPC overrides. The public endpoints are rate-limited. |
 
 Free test USDC is available from https://faucet.circle.com. Accounts, balances and deposits are stored in `backend/data/store.json`.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 HyprTick contributors.

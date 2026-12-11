@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, Check, FlaskConical, Info, Loader2, RefreshCw, Wallet as WalletIcon } from "lucide-react";
+import { ArrowUpRight, Check, FlaskConical, Info, RefreshCw, Wallet as WalletIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 import { friendlyError, useWallet, type DepositOutcome, type DepositStep } from "@/wallet/WalletProvider";
 import { cn, fmtUsd } from "@/lib/utils";
@@ -194,7 +195,7 @@ export function DepositDialog() {
                   const state = i < cur ? "done" : i === cur ? "active" : "todo";
                   return (
                     <li key={s.key} className={cn("flex items-center gap-2", state === "todo" && "text-muted-foreground")}>
-                      {state === "done" ? <Check className="h-3.5 w-3.5 text-profit" /> : state === "active" ? <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" /> : <span className="h-3.5 w-3.5 rounded-full border border-ink-line" />}
+                      {state === "done" ? <Check className="h-3.5 w-3.5 text-profit" /> : state === "active" ? <Spinner className="h-3.5 w-3.5 text-primary" /> : <span className="h-3.5 w-3.5 rounded-full border border-ink-line" />}
                       {s.label}
                     </li>
                   );
@@ -215,7 +216,7 @@ export function DepositDialog() {
             )}
 
             <Button size="xl" className="w-full" disabled={!enabled || !valid || tooMuch || busy} onClick={submit}>
-              {busy ? <><Loader2 className="animate-spin" /> Depositing…</> : cta}
+              {busy ? <><Spinner /> Depositing…</> : cta}
             </Button>
 
             {kind !== "test" && config?.network === "testnet" && enabled && (

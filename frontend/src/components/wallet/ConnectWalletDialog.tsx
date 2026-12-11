@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { useConnectors, type Connector } from "wagmi";
 import type { Wallet } from "@wallet-standard/base";
-import { ArrowUpRight, FlaskConical, Loader2, Wallet as WalletIcon } from "lucide-react";
+import { ArrowUpRight, FlaskConical, Wallet as WalletIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { useSolanaWallets } from "@/wallet/solana";
 import { friendlyError, useWallet } from "@/wallet/WalletProvider";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,7 @@ function WalletRow({ name, icon, busy, disabled, onClick }: { name: string; icon
     >
       {icon ? <img src={icon} alt="" className="h-6 w-6 rounded" /> : <span className="grid h-6 w-6 place-items-center rounded bg-secondary"><WalletIcon className="h-3.5 w-3.5" /></span>}
       <span className="flex-1">{name}</span>
-      {busy ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : <span className="text-[11px] text-profit">Detected</span>}
+      {busy ? <Spinner className="h-4 w-4 text-muted-foreground" /> : <span className="text-[11px] text-profit">Detected</span>}
     </button>
   );
 }
@@ -133,7 +134,7 @@ export function ConnectWalletDialog() {
             </div>
           </div>
           <Button className="mt-3 w-full" onClick={run("test", connectTest)} disabled={!!busy}>
-            {busy === "test" ? <Loader2 className="animate-spin" /> : <FlaskConical />} Connect test wallet
+            {busy === "test" ? <Spinner /> : <FlaskConical />} Connect test wallet
           </Button>
         </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Copy, FlaskConical, Loader2, LogOut, Plus, Wallet as WalletIcon } from "lucide-react";
+import { Check, ChevronDown, Copy, FlaskConical, LogOut, Plus, Wallet as WalletIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { useWallet } from "@/wallet/WalletProvider";
 import { shortAddr } from "./DepositDialog";
 import { fmtUsd } from "@/lib/utils";
@@ -27,7 +28,7 @@ export function AccountButton() {
   if (!session) {
     return (
       <Button size="sm" onClick={() => setConnectOpen(true)} disabled={restoring}>
-        {restoring ? <Loader2 className="animate-spin" /> : <WalletIcon />} Connect wallet
+        {restoring ? <Spinner /> : <WalletIcon />} Connect wallet
       </Button>
     );
   }

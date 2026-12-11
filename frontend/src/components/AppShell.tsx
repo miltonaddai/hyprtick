@@ -1,8 +1,11 @@
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Activity, Bell } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { AccountButton } from "@/components/wallet/AccountButton";
 import { Button } from "@/components/ui/button";
+import { LoadingScreen } from "@/components/ui/spinner";
+import { useWallet } from "@/wallet/WalletProvider";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -12,9 +15,20 @@ const nav = [
   { to: "/portfolio", label: "Portfolio" },
 ];
 
+/** How long the launch loader stays up at minimum, so it reads as a transition rather than a flicker. */
+const LAUNCH_MS = 900;
+
 export function AppShell() {
+  const { restoring } = useWallet();
+  const [launched, setLaunched] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setLaunched(true), LAUNCH_MS);
+    return () => clearTimeout(t);
+  }, []);
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
+      <LoadingScreen show={!launched || restoring} label={restoring ? "Restoring wallet" : "Launching terminal"} />
       <header className="flex h-12 shrink-0 items-center gap-6 border-b border-ink-line bg-ink-panel px-4">
         <Link to="/" aria-label="Hyprtick home"><Logo /></Link>
         <nav className="flex items-center gap-1">

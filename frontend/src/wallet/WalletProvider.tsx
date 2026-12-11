@@ -10,6 +10,7 @@ import { wagmiConfig } from "./evm";
 import { connectSolanaWallet, disconnectSolanaWallet, findSolanaWallet, isSolanaWallet, onSolanaAccountsChange, sendSolanaUsdc } from "./solana";
 import { ConnectWalletDialog } from "@/components/wallet/ConnectWalletDialog";
 import { DepositDialog } from "@/components/wallet/DepositDialog";
+import { LoadingScreen } from "@/components/ui/spinner";
 
 export type Session = { kind: WalletKind; address: string; walletName: string; icon?: string; chainId?: number };
 export type DepositStep = "wallet" | "confirming" | "crediting";
@@ -72,6 +73,9 @@ export function friendlyError(e: unknown): string {
 
 const queryClient = new QueryClient();
 
+/** Shortest time the full-screen loader stays up, so fast operations don't just flash it. */
+const MIN_LOADER_MS = 600;
+
 export function WalletProvider({ children }: { children: ReactNode }) {
   return (
     <WagmiProvider config={wagmiConfig}>
@@ -90,7 +94,21 @@ function WalletState({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
+  const [loading, setLoading] = useState<string | null>(null);
   const evm = useConnection();
+
+  /** Runs fn behind the full-screen loader, keeping it visible for at least MIN_LOADER_MS. */
+  const withLoader = useCallback(async <T,>(label: string, fn: () => Promise<T>): Promise<T> => {
+    setLoading(label);
+    const started = Date.now();
+    try {
+      return await fn();
+    } finally {
+      const left = MIN_LOADER_MS - (Date.now() - started);
+      if (left > 0) await new Promise((r) => setTimeout(r, left));
+      setLoading(null);
+    }
+  }, []);
 
   const setStored = useCallback((s: Stored | null) => {
     writeJson(STORED_KEY, s);
@@ -191,42 +209,42 @@ function WalletState({ children }: { children: ReactNode }) {
   }, [sessionKey, refreshAccount]);
 
   const connectSolana = useCallback(
-    async (w: Wallet) => {
+    (w: Wallet) => withLoader(`Connecting ${w.name}`, async () => {
       const acc = await connectSolanaWallet(w);
       if (!acc) throw new Error("The wallet didn't share an account.");
       if (getConnection(wagmiConfig).status === "connected") await wagmiDisconnect(wagmiConfig).catch(() => {});
       setSol({ wallet: w, account: acc });
       setStored({ kind: "solana", wallet: w.name });
-    },
-    [setStored]
+    }),
+    [setStored, withLoader]
   );
 
   const connectEvm = useCallback(
-    async (c: Connector) => {
+    (c: Connector) => withLoader(`Connecting ${c.id === "injected" ? "wallet" : c.name}`, async () => {
       if (getConnection(wagmiConfig).status === "connected") await wagmiDisconnect(wagmiConfig).catch(() => {});
       await wagmiConnect(wagmiConfig, { connector: c });
       if (sol) disconnectSolanaWallet(sol.wallet).catch(() => {});
       setSol(null);
       setStored({ kind: "evm" });
-    },
-    [sol, setStored]
+    }),
+    [sol, setStored, withLoader]
   );
 
-  const connectTest = useCallback(async () => {
+  const connectTest = useCallback(() => withLoader("Creating test wallet", async () => {
     const { address } = await api.createTestWallet();
     if (getConnection(wagmiConfig).status === "connected") await wagmiDisconnect(wagmiConfig).catch(() => {});
     if (sol) disconnectSolanaWallet(sol.wallet).catch(() => {});
     setSol(null);
     setStored({ kind: "test", address });
-  }, [sol, setStored]);
+  }), [sol, setStored, withLoader]);
 
-  const disconnect = useCallback(async () => {
+  const disconnect = useCallback(() => withLoader("Disconnecting", async () => {
     if (stored?.kind === "evm") await wagmiDisconnect(wagmiConfig).catch(() => {});
     if (sol) await disconnectSolanaWallet(sol.wallet).catch(() => {});
     setSol(null);
     setStored(null);
     setDepositOpen(false);
-  }, [stored, sol, setStored]);
+  }), [stored, sol, setStored, withLoader]);
 
   const walletUsdc = useCallback(
     async (chainId?: number) => {
@@ -310,6 +328,7 @@ function WalletState({ children }: { children: ReactNode }) {
       {children}
       <ConnectWalletDialog />
       <DepositDialog />
+      <LoadingScreen show={!!loading} label={loading ?? undefined} />
     </WalletCtx.Provider>
   );
 }

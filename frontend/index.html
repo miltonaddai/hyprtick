@@ -8,8 +8,42 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      /* Boot splash: shown until React mounts. Mirrors <LoadingScreen> in src/components/ui/spinner.tsx. */
+      #boot { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: #0B0E11; transition: opacity .3s ease; }
+      #boot.boot-hide { opacity: 0; pointer-events: none; }
+      #boot .ring { position: relative; width: 96px; height: 96px; }
+      #boot .glow { position: absolute; inset: 0; border-radius: 9999px; background: rgba(163,230,53,.1); filter: blur(40px); }
+      #boot svg.s { position: absolute; inset: 0; width: 100%; height: 100%; }
+      #boot .a, #boot .b { transform-box: view-box; transform-origin: center; }
+      #boot .a { animation: boot-spin .9s cubic-bezier(.55,.15,.45,.85) infinite; }
+      #boot .b { animation: boot-spin 1.4s linear infinite reverse; }
+      #boot .m { position: absolute; inset: 0; display: grid; place-items: center; }
+      #boot .m svg { width: 36px; height: 36px; animation: boot-breathe 1.8s ease-in-out infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-breathe { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.9); opacity: .8; } }
+      @media (prefers-reduced-motion: reduce) { #boot .a { animation-duration: 2.4s; animation-timing-function: linear; } #boot .b, #boot .m svg { animation: none; } }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-busy="true" aria-label="Loading Hyprtick">
+      <div class="ring">
+        <div class="glow"></div>
+        <svg class="s" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="20" fill="none" stroke="#A3E635" stroke-opacity=".2" stroke-width="4" />
+          <g class="a"><circle cx="24" cy="24" r="20" fill="none" stroke="#A3E635" stroke-width="4" stroke-linecap="round" stroke-dasharray="38 88" /></g>
+          <g class="b"><circle cx="24" cy="24" r="12" fill="none" stroke="#A3E635" stroke-opacity=".55" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 62" /></g>
+        </svg>
+        <div class="m">
+          <svg viewBox="0 0 32 32">
+            <rect width="32" height="32" rx="8" fill="#A3E635" />
+            <rect x="7" y="7" width="4.5" height="18" rx="1.6" fill="#0B0E11" />
+            <rect x="20.5" y="7" width="4.5" height="18" rx="1.6" fill="#0B0E11" />
+            <path d="M10 19.5 L14 15.5 L17 18.5 L22.5 12" fill="none" stroke="#0B0E11" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

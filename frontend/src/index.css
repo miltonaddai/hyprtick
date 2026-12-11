@@ -41,6 +41,22 @@
   .panel { @apply bg-ink-panel border border-ink-line; }
 }
 
+/* Spinner / loading screen (keyframes shared with the boot splash in index.html) */
+@layer components {
+  .ht-spin, .ht-spin-rev { transform-box: view-box; transform-origin: center; }
+  .ht-spin { animation: ht-spin 0.9s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite; }
+  .ht-spin-rev { animation: ht-spin 1.4s linear infinite reverse; }
+  .ht-breathe { animation: ht-breathe 1.8s ease-in-out infinite; }
+  .ht-dots::after { content: ""; display: inline-block; width: 1.5em; text-align: left; animation: ht-dots 1.2s steps(4, end) infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .ht-spin { animation-duration: 2.4s; animation-timing-function: linear; }
+    .ht-spin-rev, .ht-breathe, .ht-dots::after { animation: none; }
+  }
+}
+@keyframes ht-spin { to { transform: rotate(360deg); } }
+@keyframes ht-breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.9); opacity: 0.8; } }
+@keyframes ht-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+
 /* Landing page */
 @layer components {
   .lp-grid {
